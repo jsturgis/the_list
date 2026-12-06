@@ -242,7 +242,7 @@ async def ingest_shows(db: Session, shows_data: list[dict], run: Optional[Ingest
     # A Band already in the database (under any spelling, see find_band) was looked up when it was new, so it isn't
     # tried again.
     band_cache: dict[str, dict | None] = {}
-    renamed: dict[str, str] = {}   # a listed name a Band was put right from before: "Sunamo" -> "Sunami"
+    renamed: dict[str, str] = {}   # a spelling a Band was put right from before: "Sunamo" -> "Sunami"
     genre_cache: dict[str, list[str]] = {}  # each new Band's genres from the services, asked once
     # New Bands whose lookup met a service that was down (app/ingestion/service_health.py): saved with what the
     # others had, but not marked looked up, so they're looked up again (retry_pending_bands).
@@ -345,16 +345,11 @@ async def ingest_shows(db: Session, shows_data: list[dict], run: Optional[Ingest
     report("saving", None)
     shows_before, venues_before = db.query(Show).count(), db.query(Venue).count()
     if renamed:
-        # Stored under the right spelling; the listed one is kept on the Band, for the next listing that uses it.
+        # A spelling a Band was put right from before: stored as that Band.
         for data in shows_data:
             data["bands"] = [renamed.get(b, b) for b in data["bands"]]
             data["band_enrichment"] = [(renamed.get(n, n), e) for n, e in data["band_enrichment"]]
     shows = upsert_shows(db, shows_data)
-    for listed, fixed in renamed.items():
-        band = find_band(db, fixed)
-        if band and listed not in band.spellings:
-            band.spellings = [*band.spellings, listed]
-            logger.info("ingestion: %r is listed as %r; spelt as the services have it", fixed, listed)
     # One event added from elsewhere and listed by Steve, spelled differently, is one Show: the List's.
     shows, folded = fold_added_shows(db, shows)
     shows_new, new_venues = db.query(Show).count() - shows_before, db.query(Venue).count() - venues_before
@@ -398,9 +393,8 @@ async def ingest_shows(db: Session, shows_data: list[dict], run: Optional[Ingest
         logger.info("ingestion: saved %d venue photos", stored)
 
     # How the new Bands came out: how many, and the share no service had a photo for.
-    # Under the name they're stored by: a misspelt listing's is the services' spelling.
-    new_names = {renamed.get(name, name) for name, found in band_cache.items() if found is not None}
-    down = {renamed.get(name, name) for name in unavailable}
+    new_names = {name for name, found in band_cache.items() if found is not None}
+    down = unavailable
     looked_up_at = datetime.utcnow()
     for band in bands:
         if band.name in new_names and band.name not in down:

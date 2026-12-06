@@ -165,7 +165,8 @@ hand: **Backfill → Run workflow**, or `gh workflow run backfill.yml`.
 
 ## Genres and photo focal points
 
-- **Genres are filtered** (`app/ingestion/genre_filter.py`): MusicBrainz's free-form tags keep only genres. A tag in MusicBrainz's genre list (`app/ingestion/genres.txt`) or a known shorthand is kept; any
+- **Genres are filtered** (`app/ingestion/genre_filter.py`): Discogs' genres and MusicBrainz's free-form tags keep
+  only genres. A tag in MusicBrainz's genre list (`app/ingestion/genres.txt`) or a known shorthand is kept; any
   other is judged once by the `tev1:0.8b` decision model on Ollama, and the answer is stored in the `genre_tags`
   table. To overrule it, edit that row on the `data` branch (`is_genre`, and `decided_by = 'hand'`).
 - **Photo focal points** (`app/ingestion/photo_focus.py`): each Band photo the ingest or backfill stores gets a
