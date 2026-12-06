@@ -424,8 +424,7 @@ def test_a_job_that_added_a_show_is_finished_only_once_it_is_pushed(fetch, db, s
 
 @pytest.fixture
 def keys_work():
-    with patch("app.ingestion.lastfm.lastfm_key_problem", return_value=None), \
-         patch("app.ingestion.discogs.discogs_key_problem", return_value=None):
+    with patch("app.ingestion.discogs.discogs_key_problem", return_value=None):
         yield
 
 
@@ -467,10 +466,9 @@ def test_ingest_jobs_leaves_the_added_jobs_for_ingest_jobs_finish(fetch, run, fi
 
 
 @patch("app.ingest_jobs.fetch_jobs")
-@patch("app.ingestion.lastfm.lastfm_key_problem", return_value="LASTFM_API_KEY isn't set")
-@patch("app.ingestion.discogs.discogs_key_problem", return_value=None)
-def test_ingest_jobs_needs_the_service_keys(discogs, lastfm, fetch):
-    with pytest.raises(SystemExit, match="LASTFM_API_KEY"):
+@patch("app.ingestion.discogs.discogs_key_problem", return_value="DISCOGS_CONSUMER_KEY isn't set")
+def test_ingest_jobs_needs_the_service_keys(discogs, fetch):
+    with pytest.raises(SystemExit, match="DISCOGS_CONSUMER_KEY"):
         main(["ingest-jobs", "--jobs", "job-1:11"])
     fetch.assert_not_called()
 
@@ -525,9 +523,7 @@ async def test_ingest_shows_reports_each_phase_as_it_starts(db, services):
         ("venue", "Looking up Moe's Alley on Google Places"),
         ("bands", None),
         ("bands", "Looking up Band 1 of 2: Teenage Bottlerocket"),
-        ("bands", "Checking the spelling of Teenage Bottlerocket"),   # no service has it (app/ingestion/spelling.py)
         ("bands", "Looking up Band 2 of 2: Brendan Kelly"),
-        ("bands", "Checking the spelling of Brendan Kelly"),
         ("saving", None),
         ("embedding", None),
     ]

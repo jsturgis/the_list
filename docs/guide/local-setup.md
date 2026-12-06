@@ -46,7 +46,7 @@ Then query at `http://localhost:8000/graphql`:
 
 ## Run an ingest by hand
 
-A real ingest needs the key above (and, for Last.fm and Discogs lookups, theirs) and the Ollama models. It
+A real ingest needs the key above (and, for Discogs lookups, its keys) and the Ollama models. It
 looks every new Band up on the services, so the first one takes a long time.
 
 **Pull the Ollama models** (one-time): the embedding model, and the genre model that

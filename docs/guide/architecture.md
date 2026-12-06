@@ -112,7 +112,7 @@ flowchart TD
 
 - `cli.py` has eight commands: `check`, `ingest`, `export`, `alerts`, `notify-success`, `notify-failure`,
   `backfill` and `photo-focus`.
-- `ingestion/` and `pipeline/enrichment.py` call the services (Steve's page, Google Places, MusicBrainz, Last.fm,
+- `ingestion/` and `pipeline/enrichment.py` call the services (Steve's page, Google Places, MusicBrainz,
   Discogs, Wikimedia Commons, Bandcamp). Ollama runs two models: `nomic-embed-text` for embeddings, and
   `tev1:0.8b`, which judges whether a new tag is a genre (`ingestion/genre_filter.py`).
 - `catalog.py` holds the read-only queries the API and the export share: filter options, Similar Bands (nearest
@@ -245,7 +245,7 @@ sequenceDiagram
   Note over GH: sends each Alert<br/>through Resend
 ```
 
-The services are Google Places (new Venues), and MusicBrainz, Last.fm, Discogs, Wikimedia Commons and Bandcamp
+The services are Google Places (new Venues), and MusicBrainz, Discogs, Wikimedia Commons and Bandcamp
 (new Bands). [How ingestion works](ingestion.md) has the ingest step by step, with what comes from each. The
 Backfill workflow looks Bands ingested before a lookup existed up on the same services
 (see [Deployment](deployment.md)).

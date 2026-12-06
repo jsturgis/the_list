@@ -66,8 +66,8 @@ class Band(Base):
     mbid: Mapped[Optional[str]] = mapped_column(String(36))
     # From Discogs: [{"name": ..., "active": bool}], current members marked active.
     members: Mapped[list] = mapped_column(JSONList, default=list)
-    # Spellings it was listed under that a service put right ("Sunamo" for Sunami, app/ingestion/spelling.py): a
-    # listing that spells it so is this Band (app/ingestion/upsert.py find_band).
+    # Spellings it was listed under that were put right ("Sunamo" for Sunami; Last.fm's search found them until
+    # Last.fm's API needed Pro, December 2026): a listing that spells it so is this Band (app/ingestion/upsert.py find_band).
     spellings: Mapped[list] = mapped_column(JSONList, default=list, server_default="[]")
     # When it was last looked up on the services: set for new Bands at ingest, and by the backfill
     # (app/ingestion/backfill.py) for the rest. None: never looked up.

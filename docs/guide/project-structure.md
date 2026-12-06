@@ -18,7 +18,7 @@ backend/
     band_links.py    # which of a Band's listening and social links the site shows, and in what order
     slugs.py         # Slugs for Band, Venue and Show page URLs
     config.py        # settings, from environment variables
-    ingestion/       # Steve's page: fetch, parser, upsert; Band lookups (Last.fm, Discogs, Wikimedia Commons,
+    ingestion/       # Steve's page: fetch, parser, upsert; Band lookups (Discogs, Wikimedia Commons,
                      # Bandcamp), corrections, genre filter, photos; the backfill; clean-up scripts
     pipeline/        # Google Places and MusicBrainz lookups, embedding
     embeddings/      # Ollama client + FAISS indices

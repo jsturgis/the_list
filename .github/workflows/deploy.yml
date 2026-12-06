@@ -237,7 +237,6 @@ jobs:
           # The home server's page fetcher (app/ingestion/page_fetch.py), when the runner is on the tailnet.
           SCRAPER_URL: ${{ steps.tailscale.outcome == 'success' && vars.SCRAPER_URL || '' }}
           SCRAPER_TOKEN: ${{ secrets.SCRAPER_TOKEN }}
-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           DISCOGS_CONSUMER_KEY: ${{ secrets.DISCOGS_CONSUMER_KEY }}
           DISCOGS_CONSUMER_SECRET: ${{ secrets.DISCOGS_CONSUMER_SECRET }}
           PYTHONUNBUFFERED: 1   # the log keeps the commands' lines in order
@@ -312,7 +311,6 @@ jobs:
           ALERTS_FROM: ${{ vars.ALERTS_FROM || 'The List <alerts@list.sturgis.me>' }}
           MAINTAINER_EMAIL: ${{ secrets.MAINTAINER_EMAIL }}
           SITE_URL: https://list.sturgis.me
-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}             # only to take them out of the email
           GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
           DISCOGS_CONSUMER_KEY: ${{ secrets.DISCOGS_CONSUMER_KEY }}
           DISCOGS_CONSUMER_SECRET: ${{ secrets.DISCOGS_CONSUMER_SECRET }}

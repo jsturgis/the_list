@@ -1,4 +1,4 @@
-"""Tests for keeping only the genres among user tags (Last.fm's, MusicBrainz's free-form ones)."""
+"""Tests for keeping only the genres among user tags (MusicBrainz's free-form ones)."""
 from __future__ import annotations
 
 import httpx

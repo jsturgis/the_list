@@ -21,8 +21,7 @@ Optional. MusicBrainz and Wikimedia Commons need no key.
 
 | Variable | Description |
 |---|---|
-| `LASTFM_API_KEY` | Last.fm tags as new bands' genres when MusicBrainz has none. Without it Last.fm is skipped |
-| `DISCOGS_CONSUMER_KEY`, `DISCOGS_CONSUMER_SECRET` | Discogs app credentials: new bands' members, photos, and genres after Last.fm's. Without them Discogs is skipped |
+| `DISCOGS_CONSUMER_KEY`, `DISCOGS_CONSUMER_SECRET` | Discogs app credentials: new bands' members, photos, and genres when MusicBrainz has none. Without them Discogs is skipped |
 | `MUSICBRAINZ_APP_NAME` | MusicBrainz user-agent. Default `the-list` |
 | `MUSICBRAINZ_APP_VERSION` | MusicBrainz user-agent. Default `0.1` |
 | `MUSICBRAINZ_CONTACT` | MusicBrainz user-agent contact. Default `https://github.com/jsturgis/the_list` |

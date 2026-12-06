@@ -156,8 +156,8 @@ def discogs_genres(artist_id: int, client: httpx.Client | None = None,
 
 def discogs_key_problem(key: str | None = None, secret: str | None = None,
                         client: httpx.Client | None = None) -> str | None:
-    """Why Discogs won't take the consumer key and secret (missing or rejected), or None when it does. Like
-    lastfm_key_problem: the lookups treat a rejected key as no match, so a long run checks first."""
+    """Why Discogs won't take the consumer key and secret (missing or rejected), or None when it does. The
+    lookups treat a rejected key as no match, so a long run checks first."""
     creds = _credentials(key, secret)
     if creds is None:
         return "DISCOGS_CONSUMER_KEY and DISCOGS_CONSUMER_SECRET aren't both set"

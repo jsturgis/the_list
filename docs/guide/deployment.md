@@ -128,7 +128,7 @@ then add its ping URL as the `HEALTHCHECK_URL` repository secret (Settings → S
   `sturgis.me` DNS. The build takes its base path and site URL from `actions/configure-pages`
   (`PAGES_BASE_PATH`, `PAGES_SITE_URL`): `""` and `https://list.sturgis.me` with the domain, `/the_list` and
   `https://jsturgis.github.io/the_list` without it. Local builds default to `/the_list`.
-- **The ingest** uses the `GOOGLE_MAPS_API_KEY`, `ANTHROPIC_API_KEY`, `LASTFM_API_KEY`, `DISCOGS_CONSUMER_KEY` and
+- **The ingest** uses the `GOOGLE_MAPS_API_KEY`, `ANTHROPIC_API_KEY`, `DISCOGS_CONSUMER_KEY` and
   `DISCOGS_CONSUMER_SECRET` secrets (Settings → Secrets and variables → Actions). Steve's page needs none. The
   Anthropic key is only for reading Venues' own calendars (flyers and more-info links); without it that step is
   skipped and nothing else changes.
@@ -141,15 +141,15 @@ then add its ping URL as the `HEALTHCHECK_URL` repository secret (Settings → S
 `.github/workflows/backfill.yml` brings Bands ingested before a lookup existed up to what new Bands get. Run it by
 hand: **Backfill → Run workflow**, or `gh workflow run backfill.yml`.
 
-- **What it does**: `python -m app.cli backfill` looks each Band up on MusicBrainz, Last.fm, Discogs, Wikimedia
+- **What it does**: `python -m app.cli backfill` looks each Band up on MusicBrainz, Discogs, Wikimedia
   Commons and Bandcamp by the ingest's rules (`app/ingestion/band_sources.py`; what the Band already has is the last
   fallback), re-embeds it when its genres change, and stores its new photo.
 - **It's resumable**: each Band looked up gets `enriched_at`. A run takes the Bands not yet looked up (those on
   Upcoming Shows first), stops after **max minutes** (default 300, under the 6-hour job limit) or **limit** Bands,
   commits to `data` and starts a deploy-only Deploy. Run it again until its commit message says none are still to
   do. Discogs' rate limit (one request a second) sets the pace.
-- **What it needs**: `LASTFM_API_KEY`, both Discogs keys and the genre model. It checks first that Last.fm and
-  Discogs accept the keys and the model answers.
+- **What it needs**: both Discogs keys and the genre model. It checks first that Discogs accepts the keys and the
+  model answers.
 - **A service that's down mid-run** (no answer, a timeout, a server error, a rate limit or a rejected key; not
   "no such artist") leaves the Band not looked up, with whatever the other services had, so the next run tries it
   again (`app/ingestion/service_health.py`). The same goes for a new Band at ingest, and each hourly ingest looks
@@ -165,8 +165,7 @@ hand: **Backfill → Run workflow**, or `gh workflow run backfill.yml`.
 
 ## Genres and photo focal points
 
-- **Genres are filtered** (`app/ingestion/genre_filter.py`): Last.fm's tags and MusicBrainz's free-form tags keep
-  only genres. A tag in MusicBrainz's genre list (`app/ingestion/genres.txt`) or a known shorthand is kept; any
+- **Genres are filtered** (`app/ingestion/genre_filter.py`): MusicBrainz's free-form tags keep only genres. A tag in MusicBrainz's genre list (`app/ingestion/genres.txt`) or a known shorthand is kept; any
   other is judged once by the `tev1:0.8b` decision model on Ollama, and the answer is stored in the `genre_tags`
   table. To overrule it, edit that row on the `data` branch (`is_genre`, and `decided_by = 'hand'`).
 - **Photo focal points** (`app/ingestion/photo_focus.py`): each Band photo the ingest or backfill stores gets a

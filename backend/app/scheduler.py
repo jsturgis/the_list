@@ -26,12 +26,10 @@ from app.ingestion.discogs import discogs_artist, discogs_genres
 from app.ingestion.images import check_image_urls
 from app.ingestion.ingest_stats import new_band_stats
 from app.ingestion.joint_bands import joint_parts, split_joint_acts, split_joint_name
-from app.ingestion.lastfm import lastfm_artists, lastfm_tags
 from app.ingestion.service_health import failures
 from app.ingestion.links import check_links
 from app.ingestion.show_flyers import prune_show_flyers, save_show_flyers
 from app.ingestion.steve_list import ListPage, edition_title, fetch_list, list_shows
-from app.ingestion.spelling import Candidate, respell
 from app.ingestion.upsert import (find_band, find_venue, fold_added_shows, known_region, remove_unlisted_shows,
                                   upsert_shows, venue_key)
 from app.ingestion.venue_calendar import enrich_shows_from_venue_calendars
@@ -176,15 +174,6 @@ def _reporter(on_phase: Optional[PhaseReporter]) -> PhaseReporter:
     return report
 
 
-def _respell(name: str):
-    """The Band's name spelt right, when it's misspelt and MusicBrainz or Discogs has it spelt right
-    (app/ingestion/spelling.py): close names from Last.fm's search, the most listened to looked up as a Band is."""
-    def candidates(listed: str) -> list[Candidate]:
-        return [Candidate(n, listeners) for n, listeners in lastfm_artists(listed)]
-    return respell(name, candidates, lambda n: _enrich_band(n, False),
-                   lambda n, found: discogs_match(n, found, discogs_artist))
-
-
 async def ingest_shows(db: Session, shows_data: list[dict], run: Optional[IngestionRun] = None,
                        source_hash: Optional[str] = None, on_phase: Optional[PhaseReporter] = None) -> list[Show]:
     """Store Shows read from a source (the List, an event page from app/ingestion/ticketweb.py, or a screenshot
@@ -247,13 +236,13 @@ async def ingest_shows(db: Session, shows_data: list[dict], run: Optional[Ingest
         data["band_enrichment"] = [(name, corrected(name, e)) for name, e in data["band_enrichment"]]
 
     # New Bands: look them up on MusicBrainz (no LLM), once per name. The List only names a Band; the services
-    # are the source of everything else. Genres: MusicBrainz's curated genres, else Last.fm's tags, else
+    # are the source of everything else. Genres: MusicBrainz's curated genres, else
     # Discogs' genres and styles, else MusicBrainz's free-form tags, else its correction's.
     # Links: each one MusicBrainz has, else its correction's.
     # A Band already in the database (under any spelling, see find_band) was looked up when it was new, so it isn't
     # tried again.
     band_cache: dict[str, dict | None] = {}
-    renamed: dict[str, str] = {}   # a listed name a service spells otherwise: "Sunamo" -> "Sunami"
+    renamed: dict[str, str] = {}   # a listed name a Band was put right from before: "Sunamo" -> "Sunami"
     genre_cache: dict[str, list[str]] = {}  # each new Band's genres from the services, asked once
     # New Bands whose lookup met a service that was down (app/ingestion/service_health.py): saved with what the
     # others had, but not marked looked up, so they're looked up again (retry_pending_bands).
@@ -279,14 +268,6 @@ async def ingest_shows(db: Session, shows_data: list[dict], run: Optional[Ingest
                     photo = await loop.run_in_executor(None, commons_photo, found.get("links") or [])
                     # Its Discogs artist (members, photo, page), through MusicBrainz's Discogs link or its name.
                     artist = await loop.run_in_executor(None, discogs_match, name, found, discogs_artist)
-                    # No service has the name: it may be misspelt. A close name a service has is the Band's
-                    # (app/ingestion/spelling.py); without one, the name stays as listed.
-                    if not found.get("mbid") and artist is None and not found.get("namesakes"):
-                        report("bands", f"Checking the spelling of {name}")
-                        fixed = await loop.run_in_executor(None, _respell, name)
-                        if fixed:
-                            renamed[name] = fixed.name
-                            found, artist = fixed.found, fixed.discogs
                     # Its Bandcamp band photo, only when neither has a photo. Bandcamp often won't serve a page
                     # right away; the Band then has no photo for now (backfill --recheck-photos tries again).
                     bandcamp = None
@@ -318,8 +299,7 @@ async def ingest_shows(db: Session, shows_data: list[dict], run: Optional[Ingest
                 if name not in genre_cache:
                     before = failures()
                     genre_cache[name] = await loop.run_in_executor(
-                        None, service_genres, renamed.get(name, name), found, lastfm_tags, discogs_genres,
-                        genre_filter.keep)
+                        None, service_genres, found, discogs_genres, genre_filter.keep)
                     if failures() - before:
                         unavailable.add(name)
                 genres = genre_cache[name] or await loop.run_in_executor(

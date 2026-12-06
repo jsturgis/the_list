@@ -1,6 +1,6 @@
 """Tell a service that's down from one that has nothing.
 
-The lookups (MusicBrainz, Last.fm, Discogs, Wikimedia Commons, Google Places) return nothing on any failure, so
+The lookups (MusicBrainz, Discogs, Wikimedia Commons, Google Places) return nothing on any failure, so
 one Band or Venue never stops a run. But "nothing" from a service that didn't answer isn't "nothing" from one
 that doesn't know the Band: a Band looked up during an outage would be marked looked up for good with no genres,
 links or photo. Each lookup's `except` block calls `note_failure`, which counts the failure when it's an outage
@@ -26,7 +26,7 @@ _failures: Counter[str] = Counter()
 
 
 class ServiceError(Exception):
-    """A service answered with an error of its own (Last.fm's error codes, Google's error object): it couldn't
+    """A service answered with an error of its own (Google's error object): it couldn't
     answer, rather than having nothing."""
 
 

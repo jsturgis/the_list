@@ -100,17 +100,6 @@ def test_a_band_on_musicbrainz_or_not_has_no_namesakes():
         assert _enrich_band("Nobody", use_llm=False)["namesakes"] is False
 
 
-# ── Last.fm: its page for a name is every artist with it ──────────────────────────────────────────────────────
-
-def test_last_fm_isnt_asked_by_name_for_a_band_with_namesakes():
-    asked = []
-    lastfm = lambda name, mbid: asked.append(name) or ["trance"]
-    found = {"genres": [], "mb_genres": False, "mbid": None, "namesakes": True}
-    assert service_genres("Sunblind", found, lastfm, lambda artist_id: []) == []
-    assert asked == []
-    assert service_genres("Chat Pile", {**found, "namesakes": False}, lastfm, lambda artist_id: []) == ["trance"]
-
-
 # ── Corrections: what the services and the edition get wrong, put right by hand ──────────────────────────────
 
 def test_a_correction_is_found_by_the_bands_slug(corrections):

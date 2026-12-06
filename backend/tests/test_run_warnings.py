@@ -35,11 +35,11 @@ def test_warnings_are_counted_by_message_in_the_order_first_logged():
 
 
 def test_credentials_are_taken_out_and_there_are_at_most_so_many(monkeypatch):
-    monkeypatch.setattr(settings, "lastfm_api_key", "lastfm-secret-123")
+    monkeypatch.setattr(settings, "discogs_consumer_secret", "discogs-secret-123")
     collector = _collecting()
     try:
-        log = logging.getLogger("app.ingestion.lastfm")
-        log.warning("Last.fm didn't answer: https://ws.audioscrobbler.com/2.0/?api_key=lastfm-secret-123&x=1")
+        log = logging.getLogger("app.ingestion.discogs")
+        log.warning("Discogs didn't answer: https://api.discogs.com/database/search?secret=discogs-secret-123&x=1")
         for i in range(MAX_WARNINGS + 5):
             log.warning("warning %d", i)
     finally:
@@ -47,4 +47,4 @@ def test_credentials_are_taken_out_and_there_are_at_most_so_many(monkeypatch):
 
     warnings = collector.warnings()
     assert len(warnings) == MAX_WARNINGS
-    assert "lastfm-secret-123" not in warnings[0]["message"]
+    assert "discogs-secret-123" not in warnings[0]["message"]

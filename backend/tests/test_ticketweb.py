@@ -222,8 +222,7 @@ async def test_an_events_embedding_is_saved(mock_batch, mock_discogs, mock_commo
 
 @pytest.fixture
 def keys_work():
-    with patch("app.ingestion.lastfm.lastfm_key_problem", return_value=None), \
-         patch("app.ingestion.discogs.discogs_key_problem", return_value=None):
+    with patch("app.ingestion.discogs.discogs_key_problem", return_value=None):
         yield
 
 
@@ -268,9 +267,8 @@ def test_add_event_exits_non_zero_when_the_page_cant_be_read(mock_fetch, keys_wo
 
 
 @patch("app.ingestion.ticketweb.fetch_event")
-@patch("app.ingestion.lastfm.lastfm_key_problem", return_value="LASTFM_API_KEY isn't set")
-@patch("app.ingestion.discogs.discogs_key_problem", return_value=None)
-def test_add_event_needs_the_service_keys(mock_discogs, mock_lastfm, mock_fetch):
-    with pytest.raises(SystemExit, match="LASTFM_API_KEY"):
+@patch("app.ingestion.discogs.discogs_key_problem", return_value="DISCOGS_CONSUMER_KEY isn't set")
+def test_add_event_needs_the_service_keys(mock_discogs, mock_fetch):
+    with pytest.raises(SystemExit, match="DISCOGS_CONSUMER_KEY"):
         main(["add-event", _URL])
     mock_fetch.assert_not_called()

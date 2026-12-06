@@ -40,7 +40,6 @@ def offline_musicbrainz():
          patch("app.scheduler.save_band_photos", return_value=0), \
          patch("app.scheduler.save_venue_photos", return_value=0), \
          patch("app.scheduler.commons_photo", return_value=None), \
-         patch("app.scheduler.lastfm_tags", return_value=[]), \
          patch("app.scheduler.discogs_artist", return_value=None), \
          patch("app.scheduler.discogs_genres", return_value=[]), \
          patch("app.scheduler.bandcamp_photo", return_value=None):  # no downloads or lookups unless a test asks
@@ -222,11 +221,10 @@ async def test_pipeline_ingests_the_list(mock_batch, mock_band, mock_venue, mock
 @patch("app.scheduler.fetch_list", return_value=_LIST)
 @patch("app.scheduler._enrich_venue", side_effect=_venue_data)
 @patch("app.scheduler._enrich_band", return_value={**_NOT_ON_MUSICBRAINZ, "namesakes": True})
-@patch("app.scheduler.lastfm_tags", return_value=["trance"])
 @patch("app.scheduler.discogs_artist", return_value=None)
 @patch("app.scheduler.batch_embed_and_index", new_callable=AsyncMock)
 async def test_pipeline_puts_a_corrected_band_right_and_skips_its_namesakes(
-        mock_batch, mock_discogs, mock_lastfm, mock_band, mock_venue, mock_fetch, db, monkeypatch):
+        mock_batch, mock_discogs, mock_band, mock_venue, mock_fetch, db, monkeypatch):
     from app.ingestion import band_corrections
     from app.ingestion.band_corrections import BandCorrection
     monkeypatch.setattr(band_corrections, "CORRECTIONS", {"deafheaven": BandCorrection(
@@ -237,8 +235,7 @@ async def test_pipeline_puts_a_corrected_band_right_and_skips_its_namesakes(
     deafheaven = db.query(Band).filter(Band.name == "Deafheaven").one()
     assert deafheaven.genres == ["post-metal"]                                     # no service had any
     assert deafheaven.bandcamp_url == "https://deafheavenofficial.bandcamp.com/"
-    mock_lastfm.assert_not_called()                                                 # namesakes: not by name
-    mock_discogs.assert_not_called()
+    mock_discogs.assert_not_called()                                                # namesakes: not by name
 
 
 @patch("app.scheduler.fetch_list", return_value=_LIST)
@@ -385,7 +382,7 @@ async def test_pipeline_gives_a_band_no_genres_when_every_service_has_none(mock_
     # Uniform has only free-form tags on MusicBrainz: the genres among them are used ("seen live" isn't a genre,
     # app/ingestion/genre_filter.py).
     assert db.query(Band).filter(Band.name == "Uniform").one().genres == ["noise"]
-    # Mdou Moctar isn't on MusicBrainz or Last.fm.
+    # Mdou Moctar isn't on MusicBrainz or Discogs.
     assert db.query(Band).filter(Band.name == "Mdou Moctar").one().genres == []
 
 
@@ -400,29 +397,9 @@ def _musicbrainz_tags_only(name, use_llm=True):
 @patch("app.scheduler.fetch_list", return_value=_NO_GENRE_LIST)
 @patch("app.scheduler._enrich_venue", side_effect=_venue_data)
 @patch("app.scheduler._enrich_band", side_effect=_musicbrainz_tags_only)
-@patch("app.scheduler.lastfm_tags", side_effect=lambda name, mbid: {"Chat Pile": ["noise rock", "sludge metal"]}.get(name, []))
 @patch("app.scheduler.batch_embed_and_index", new_callable=AsyncMock)
-async def test_pipeline_takes_last_fm_tags_when_musicbrainz_has_no_curated_genres(
-        mock_batch, mock_lastfm, mock_band, mock_venue, mock_fetch, db):
-    await _run_ingestion_async(db=db)
-
-    genres = {b.name: b.genres for b in db.query(Band)}
-    assert genres["Chat Pile"] == ["noise rock", "sludge metal"]  # Last.fm's, over MusicBrainz's free-form tags
-    assert genres["Uniform"] == ["noise"]                         # MusicBrainz's tags
-    assert genres["Deafheaven"] == []                             # nothing anywhere
-    assert genres["Mystery Act"] == []                            # nowhere
-    # Asked for every Band without curated MusicBrainz genres, once each, with the MusicBrainz id.
-    assert sorted(c.args for c in mock_lastfm.call_args_list) == [
-        ("Chat Pile", "chat-pile-mbid"), ("Deafheaven", None), ("Mdou Moctar", None), ("Mystery Act", None),
-        ("Uniform", "uniform-mbid")]
-
-
-@patch("app.scheduler.fetch_list", return_value=_NO_GENRE_LIST)
-@patch("app.scheduler._enrich_venue", side_effect=_venue_data)
-@patch("app.scheduler._enrich_band", side_effect=_musicbrainz_tags_only)
-@patch("app.scheduler.batch_embed_and_index", new_callable=AsyncMock)
-async def test_pipeline_falls_back_to_musicbrainz_tags_when_last_fm_has_none(mock_batch, mock_band, mock_venue, mock_fetch, db):
-    await _run_ingestion_async(db=db)  # Last.fm stubbed to nothing by default
+async def test_pipeline_falls_back_to_musicbrainz_tags_when_discogs_has_none(mock_batch, mock_band, mock_venue, mock_fetch, db):
+    await _run_ingestion_async(db=db)  # Discogs stubbed to nothing by default
     assert db.query(Band).filter(Band.name == "Uniform").one().genres == ["noise"]
     # Only the genres among them: Chat Pile's one tag, "seen live", isn't.
     assert db.query(Band).filter(Band.name == "Chat Pile").one().genres == []
@@ -581,21 +558,19 @@ def _discogs_artists(name, links):
 @patch("app.scheduler.fetch_list", return_value=_NO_GENRE_LIST)
 @patch("app.scheduler._enrich_venue", side_effect=_venue_data)
 @patch("app.scheduler._enrich_band", side_effect=_musicbrainz_tags_only)
-@patch("app.scheduler.lastfm_tags", side_effect=lambda name, mbid: {"Mdou Moctar": ["tuareg rock"]}.get(name, []))
 @patch("app.scheduler.discogs_artist", side_effect=_discogs_artists)
 @patch("app.scheduler.discogs_genres", side_effect=lambda artist_id: {7258502: ["sludge metal", "noise rock"]}.get(artist_id, []))
 @patch("app.scheduler.batch_embed_and_index", new_callable=AsyncMock)
-async def test_pipeline_takes_discogs_genres_after_last_fm_and_before_musicbrainz_tags(
-        mock_batch, mock_genres, mock_artist, mock_lastfm, mock_band, mock_venue, mock_fetch, db):
+async def test_pipeline_takes_discogs_genres_before_musicbrainz_tags(
+        mock_batch, mock_genres, mock_artist, mock_band, mock_venue, mock_fetch, db):
     await _run_ingestion_async(db=db)
 
     genres = {b.name: b.genres for b in db.query(Band)}
     assert genres["Chat Pile"] == ["sludge metal", "noise rock"]  # Discogs', over MusicBrainz's "seen live"
-    assert genres["Mdou Moctar"] == ["tuareg rock"]              # Last.fm's: Discogs isn't asked for genres
     assert genres["Uniform"] == ["noise"]                        # Discogs has none: MusicBrainz's free-form tags
     assert genres["Deafheaven"] == []                            # not on any service
     asked = sorted(c.args[0] for c in mock_genres.call_args_list)
-    assert asked == [11, 7258502]                                # Bands with a Discogs artist and no Last.fm tags
+    assert asked == [11, 12, 7258502]                            # Bands with a Discogs artist
     # Every new Band's Discogs artist is looked up once; a second ingest looks up no one.
     assert sorted(c.args[0] for c in mock_artist.call_args_list) == [
         "Chat Pile", "Deafheaven", "Mdou Moctar", "Mystery Act", "Uniform"]

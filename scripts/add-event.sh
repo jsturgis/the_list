@@ -7,7 +7,7 @@
 #   scripts/add-event.sh --deploy URL [URL ...]      # ... and then run Deploy (skip ingestion) to publish the site
 #
 # Runs `python -m app.cli add-event` in the api container against the ../the_list-data worktree (database, search
-# indexes, band photos), starting from origin/data. Needs LASTFM_API_KEY, DISCOGS_CONSUMER_KEY and
+# indexes, band photos), starting from origin/data. Needs DISCOGS_CONSUMER_KEY and
 # DISCOGS_CONSUMER_SECRET in backend/.env, and runs only main as it is on GitHub: a migration that isn't merged would
 # break the hourly ingest. It won't push while Deploy is running or once the data branch has moved: Deploy squashes
 # and force-pushes it, which would drop the new Shows.

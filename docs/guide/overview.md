@@ -10,7 +10,7 @@ description: What The List does, and what it’s built with.
 2. **Parses** each listing: its date, lineup and venue, and its details (prices, age restrictions, times, and
    flags: `*` recommended, `$` will sell out, etc.)
 3. **Enriches** new venues with Google Maps Places (address, lat/lng, place ID), takes new bands' genres,
-   links and members from MusicBrainz, Last.fm and Discogs (the List only names a band), takes each band's photo
+   links and members from MusicBrainz and Discogs (the List only names a band), takes each band's photo
    from Wikimedia Commons, Discogs or its Bandcamp page, and keeps only image URLs and links that work
 4. **Stores** shows, bands, venues, and acts in SQLite (Alembic-managed schema)
 5. **Indexes** band and show embeddings in FAISS for Similar Bands (Ollama `nomic-embed-text`)
@@ -26,7 +26,7 @@ description: What The List does, and what it’s built with.
 | Backend | Python 3.12, FastAPI, Strawberry GraphQL |
 | ORM / migrations | SQLAlchemy 2, Alembic |
 | Database | SQLite (kept on the `data` branch in production) |
-| Enrichment | Venues: Google Maps Places API. Bands: MusicBrainz, Last.fm and Discogs (genres, links, members), with photos from Wikimedia Commons, Discogs or Bandcamp. Claude Haiku 4.5 only for the manual venue re-enrichment job |
+| Enrichment | Venues: Google Maps Places API. Bands: MusicBrainz and Discogs (genres, links, members), with photos from Wikimedia Commons, Discogs or Bandcamp. Claude Haiku 4.5 only for the manual venue re-enrichment job |
 | Genre filter | Ollama `tev1:0.8b`, judging once whether a tag that isn't on MusicBrainz's genre list is a genre |
 | Embeddings | Ollama `nomic-embed-text` (dim=768) |
 | Vector search | FAISS `IndexIDMap(IndexFlatL2)` |
