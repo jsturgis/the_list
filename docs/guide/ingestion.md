@@ -13,7 +13,7 @@ check, see [Architecture](architecture.md#offline-jobs).
 ```mermaid
 flowchart TD
   accTitle: The ingest, step by step
-  accDescr: Daily maintenance, then Steve's page is fetched and its listings parsed into Shows. New Venues are looked up on Google Places, and the result kept only when it's the listed Venue. Joint billings are split, Band corrections applied, and new Bands looked up on MusicBrainz, then for a photo on Wikimedia Commons, Discogs and Bandcamp, and for genres on Last.fm and Discogs, then MusicBrainz's free-form tags, then a correction's. Image URLs and links are checked; Shows, Venues, Bands and Acts are upserted; Band photos are stored; Shows and headliners are embedded and indexed in FAISS.
+  accDescr: Daily maintenance, then Steve's page is fetched and its listings parsed into Shows. New Venues are looked up on Google Places, and the result kept only when it's the listed Venue. Joint billings are split, Band corrections applied, and new Bands looked up on MusicBrainz, then for a photo on Wikimedia Commons, Discogs and Bandcamp, and for genres on Discogs, then MusicBrainz's free-form tags, then a correction's. Image URLs and links are checked; Shows, Venues, Bands and Acts are upserted; Band photos are stored; Shows and headliners are embedded and indexed in FAISS.
   maintenance["Daily maintenance<br/>mark Past Shows,<br/>delete old ones"]
   list[("stevelist.com/list<br/>plain text")]
   map["list_shows()<br/>one dict per listing"]
@@ -22,7 +22,7 @@ flowchart TD
   corrections["band_corrections.py"]
   mb["MusicBrainz<br/>new Bands only"]
   photo["Photo: Wikimedia Commons,<br/>else Discogs, else Bandcamp"]
-  genres["Genres: MusicBrainz, else<br/>Last.fm, else Discogs, else<br/>MusicBrainz's tags, else its correction's"]
+  genres["Genres: MusicBrainz, else<br/>Discogs, else MusicBrainz's<br/>tags, else its correction's"]
   filter["genre_filter.py<br/>keeps only genres"]
   checks["images.py, links.py<br/>check image URLs, links"]
   upsert["upsert_shows()<br/>Show, Venue, Band, Act rows"]
@@ -73,8 +73,8 @@ flowchart TD
 - **A Band's photo** is its Wikimedia Commons photo, found through MusicBrainz's Wikidata link and kept with its
   credit (`app/ingestion/wikimedia.py`); else its Discogs photo (`discogs.py`); else the band photo on its Bandcamp
   page (`bandcamp.py`). **Members** come from Discogs.
-- **Genres** are MusicBrainz's curated ones, else Last.fm's tags (`app/ingestion/lastfm.py`), else Discogs' genres
-  and styles (`app/ingestion/discogs.py`), else MusicBrainz's free-form tags, and only then its correction's.
+- **Genres** are MusicBrainz's curated ones, else Discogs' genres and styles (`app/ingestion/discogs.py`), else
+  MusicBrainz's free-form tags, and only then its correction's.
   `genre_filter.py` keeps only genres: the `tev1:0.8b` model on Ollama judges a tag it hasn't seen.
 - **Image URLs** are kept, repaired (Wikimedia paths) or dropped; links that don't work are dropped.
 - **Band photos** still at a remote URL are downloaded, resized to ≤800px WebP and saved to the images folder

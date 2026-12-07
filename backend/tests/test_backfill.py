@@ -51,11 +51,10 @@ def services(tmp_path, monkeypatch):
     with patch.object(backfill, "_enrich_band", side_effect=_not_on_musicbrainz) as mb, \
          patch.object(backfill, "commons_photo", return_value=None) as commons, \
          patch.object(backfill, "discogs_artist", return_value=None) as discogs, \
-         patch.object(backfill, "lastfm_tags", return_value=[]) as lastfm, \
          patch.object(backfill, "discogs_genres", return_value=[]) as discogs_genres, \
          patch.object(backfill, "bandcamp_photo", return_value=None) as bandcamp, \
          patch.object(backfill, "embed_and_index_band", new_callable=AsyncMock) as embed:
-        yield type("Services", (), dict(mb=mb, commons=commons, discogs=discogs, lastfm=lastfm,
+        yield type("Services", (), dict(mb=mb, commons=commons, discogs=discogs,
                                         discogs_genres=discogs_genres, bandcamp=bandcamp, embed=embed,
                                         routes=routes, images=tmp_path))
 
@@ -194,11 +193,10 @@ async def test_a_band_looked_up_while_a_service_is_down_is_tried_again_next_run(
     _band(db, "Uniform")
     db.commit()
 
-    def down(name, mbid):
-        note_failure("Last.fm", httpx.ConnectError("refused"))
-        return []
+    def down(name, links):
+        note_failure("Discogs", httpx.ConnectError("refused"))
 
-    services.lastfm.side_effect = down
+    services.discogs.side_effect = down
     result = await _run(db, services)
 
     assert result["remaining"] == 1
@@ -246,7 +244,8 @@ async def test_a_failed_band_keeps_its_old_photo_file_and_the_new_one_is_removed
 async def test_tags_that_arent_genres_are_left_out(db, services, no_genre_model):
     _band(db, "Cross Checked", genres=["hardcore"])
     db.commit()
-    services.lastfm.return_value = ["youth crew", "seen live", "united states"]
+    services.mb.side_effect = lambda name, use_llm=True: {**_not_on_musicbrainz(name),
+                                                          "genres": ["youth crew", "seen live", "united states"]}
     no_genre_model.side_effect = lambda tag: {"youth crew": 0.8, "seen live": 0.02, "united states": 0.03}[tag]
 
     await _run(db, services)
@@ -362,7 +361,8 @@ def test_recheck_marks_bands_with_tags_that_arent_genres(db, no_genre_model):
 async def test_when_the_genre_model_goes_down_bands_are_left_for_the_next_run(db, services, no_genre_model):
     _band(db, "A"), _band(db, "B")
     db.commit()
-    services.lastfm.return_value = ["egg punk"]                  # outside the vocabulary: the model is needed
+    services.mb.side_effect = lambda name, use_llm=True: {**_not_on_musicbrainz(name), "genres": ["egg punk"]}
+    # outside the vocabulary: the model is needed
 
     result = await _run(db, services)
 
@@ -381,16 +381,14 @@ async def test_a_rechecked_band_with_only_tags_that_arent_genres_loses_them(db, 
     assert band.genres == [] and band.enriched_at is not None
 
 
-async def test_a_band_with_namesakes_isnt_matched_by_name_on_last_fm_or_discogs(db, services):
+async def test_a_band_with_namesakes_isnt_matched_by_name_on_discogs(db, services):
     band = _band(db, "Sunblind", genres=["hardcore punk"])
     db.commit()
     services.mb.side_effect = lambda name, use_llm=True: {**_not_on_musicbrainz(name), "namesakes": True}
-    services.lastfm.return_value = ["trance"]                     # the namesake's page
 
     await _run(db, services)
 
     db.refresh(band)
-    services.lastfm.assert_not_called()
     services.discogs.assert_not_called()
     assert band.genres == ["hardcore punk"] and band.enriched_at is not None
 

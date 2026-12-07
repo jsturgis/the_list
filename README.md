@@ -3,7 +3,7 @@
 A weekly SF Bay Area music discovery site, published at **https://list.sturgis.me/**.
 Every hour, a GitHub Action checks [Steve List's](mailto:skoepke@stevelist.com) curated list as he publishes it,
 at [stevelist.com/list](https://stevelist.com/list). When it has changed, it ingests it, enriches it with
-MusicBrainz, Last.fm, Discogs and Google Places, and rebuilds a static site on GitHub Pages. People can save
+MusicBrainz, Discogs and Google Places, and rebuilds a static site on GitHub Pages. People can save
 searches and get a weekly email of the Shows that match.
 
 ## Documentation
@@ -43,7 +43,7 @@ cd frontend && npm ci && npm run dev    # http://localhost:3000/the_list/
 See [Local setup](docs/guide/local-setup.md) for the details.
 
 To add a Show the List doesn't have from its TicketWeb page to the published data (the data branch, through the
-`../the_list-data` worktree), with `LASTFM_API_KEY`, `DISCOGS_CONSUMER_KEY` and `DISCOGS_CONSUMER_SECRET` in
+`../the_list-data` worktree), with `DISCOGS_CONSUMER_KEY` and `DISCOGS_CONSUMER_SECRET` in
 `backend/.env`:
 
 ```bash

@@ -71,67 +71,66 @@ def test_check_exits_non_zero_when_the_list_cannot_be_fetched(fetch):
     assert exit_.value.code == 1
 
 
-def _key_checks(lastfm=None, discogs=None, model=None):
-    """The Last.fm, Discogs and genre model checks, answering with these problems (None: it works)."""
-    return patch.multiple("app.ingestion.lastfm", lastfm_key_problem=lambda: lastfm), \
-        patch.multiple("app.ingestion.discogs", discogs_key_problem=lambda: discogs), \
+def _key_checks(discogs=None, model=None):
+    """The Discogs and genre model checks, answering with these problems (None: it works)."""
+    return patch.multiple("app.ingestion.discogs", discogs_key_problem=lambda: discogs), \
         patch.multiple("app.ingestion.genre_filter", genre_model_problem=lambda: model)
 
 
 def test_backfill_runs_with_the_time_budget_and_limit(capsys):
     result = {"looked_up": 3, "failed": 1, "remaining": 40}
-    lastfm, discogs, model = _key_checks()
+    discogs, model = _key_checks()
     with patch("app.ingestion.backfill.run_backfill", new=AsyncMock(return_value=result)) as run, \
-         patch("app.cli.SessionLocal"), lastfm, discogs, model:
+         patch("app.cli.SessionLocal"), discogs, model:
         main(["backfill", "--max-minutes", "5", "--limit", "4"])
     assert run.await_args.kwargs == {"max_minutes": 5.0, "limit": 4}
     assert "looked up 3 bands (1 failed); 40 still to do" in capsys.readouterr().out
 
 
 def test_backfill_wont_run_when_a_service_rejects_its_key():
-    lastfm, discogs, model = _key_checks(lastfm="Last.fm rejected LASTFM_API_KEY (error 10: Invalid API key)")
-    with patch("app.ingestion.backfill.run_backfill", new=AsyncMock()) as run, lastfm, discogs, model, \
-         pytest.raises(SystemExit, match="error 10: Invalid API key"):
+    discogs, model = _key_checks(discogs="Discogs rejected DISCOGS_CONSUMER_KEY (401: Invalid consumer key)")
+    with patch("app.ingestion.backfill.run_backfill", new=AsyncMock()) as run, discogs, model, \
+         pytest.raises(SystemExit, match="401: Invalid consumer key"):
         main(["backfill"])
     run.assert_not_called()
 
 
 def test_backfill_wont_run_without_the_genre_model():
-    lastfm, discogs, model = _key_checks(model="couldn't ask the genre model tev1:0.8b")
-    with patch("app.ingestion.backfill.run_backfill", new=AsyncMock()) as run, lastfm, discogs, model, \
+    discogs, model = _key_checks(model="couldn't ask the genre model tev1:0.8b")
+    with patch("app.ingestion.backfill.run_backfill", new=AsyncMock()) as run, discogs, model, \
          pytest.raises(SystemExit, match="genre model"):
         main(["backfill"])
     run.assert_not_called()
 
 
 def test_backfill_can_first_recheck_genres(capsys):
-    lastfm, discogs, model = _key_checks()
+    discogs, model = _key_checks()
     result = {"looked_up": 2, "failed": 0, "remaining": 0}
     with patch("app.ingestion.backfill.recheck_genres", return_value=2) as recheck, \
          patch("app.ingestion.backfill.run_backfill", new=AsyncMock(return_value=result)), \
-         patch("app.cli.SessionLocal"), lastfm, discogs, model:
+         patch("app.cli.SessionLocal"), discogs, model:
         main(["backfill", "--recheck-genres"])
     recheck.assert_called_once()
     assert "2 bands with tags that aren't genres" in capsys.readouterr().out
 
 
 def test_backfill_can_first_recheck_photos(capsys):
-    lastfm, discogs, model = _key_checks()
+    discogs, model = _key_checks()
     result = {"looked_up": 3, "failed": 0, "remaining": 0}
     with patch("app.ingestion.backfill.recheck_photos", return_value=3) as recheck, \
          patch("app.ingestion.backfill.run_backfill", new=AsyncMock(return_value=result)), \
-         patch("app.cli.SessionLocal"), lastfm, discogs, model:
+         patch("app.cli.SessionLocal"), discogs, model:
         main(["backfill", "--recheck-photos"])
     recheck.assert_called_once()
     assert "3 bands with a Bandcamp page and no service photo" in capsys.readouterr().out
 
 
 def test_backfill_can_first_redo_bands_matched_to_the_wrong_artist(capsys):
-    lastfm, discogs, model = _key_checks()
+    discogs, model = _key_checks()
     result = {"looked_up": 2, "failed": 0, "remaining": 0}
     with patch("app.ingestion.backfill.redo_bands", return_value=[]) as redo, \
          patch("app.ingestion.backfill.run_backfill", new=AsyncMock(return_value=result)) as run, \
-         patch("app.cli.SessionLocal"), lastfm, discogs, model:
+         patch("app.cli.SessionLocal"), discogs, model:
         main(["backfill", "--redo", "Sunblind", "--redo", "Petty Theft"])
     assert redo.call_args.args[1] == ["Sunblind", "Petty Theft"]
     run.assert_awaited_once()
@@ -139,10 +138,10 @@ def test_backfill_can_first_redo_bands_matched_to_the_wrong_artist(capsys):
 
 
 def test_backfill_wont_run_when_a_band_to_redo_isnt_there():
-    lastfm, discogs, model = _key_checks()
+    discogs, model = _key_checks()
     with patch("app.ingestion.backfill.redo_bands", return_value=["Sunblnd"]), \
          patch("app.ingestion.backfill.run_backfill", new=AsyncMock()) as run, \
-         patch("app.cli.SessionLocal"), lastfm, discogs, model, pytest.raises(SystemExit, match="Sunblnd"):
+         patch("app.cli.SessionLocal"), discogs, model, pytest.raises(SystemExit, match="Sunblnd"):
         main(["backfill", "--redo", "Sunblnd"])
     run.assert_not_called()
 

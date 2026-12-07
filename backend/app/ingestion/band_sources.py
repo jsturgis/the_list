@@ -2,9 +2,9 @@
 Bands) so the two can't drift apart. The services come first; a Band's correction (or, in the backfill, what the
 Band already has) is only ever the last fallback.
 
-Genres: MusicBrainz's curated genres, else Last.fm's tags, else Discogs' genres and styles, else MusicBrainz's
-free-form tags, else its correction's; only ever those that are genres
-(app/ingestion/genre_filter.py). Photos: Wikimedia Commons, else Discogs, else the band photo on its Bandcamp page.
+Genres: MusicBrainz's curated genres, else Discogs' genres and styles, else MusicBrainz's free-form tags, else its
+correction's; only ever those that are genres (app/ingestion/genre_filter.py). Photos: Wikimedia Commons, else
+Discogs, else the band photo on its Bandcamp page.
 
 A Band whose name MusicBrainz knows several artists by, and can't tell which is the Band, has namesakes: it's
 matched on the other services only through MusicBrainz's links (it has none then), never by name, since their
@@ -20,23 +20,17 @@ from app.ingestion.discogs import DiscogsArtist, discogs_credit
 from app.ingestion.wikimedia import CommonsPhoto
 
 
-def service_genres(name: str, found: dict, lastfm: Callable[[str, str | None], list[str]],
-                   discogs: Callable[[int], list[str]],
+def service_genres(found: dict, discogs: Callable[[int], list[str]],
                    keep: Callable[[list[str]], list[str]] = lambda tags: tags) -> list[str]:
     """A Band's genres from the services, in order; [] when none has any (the caller falls back to its correction).
 
-    `found` is its MusicBrainz lookup (with its Discogs artist under "discogs"). Last.fm and Discogs are asked only
-    when what comes before them has nothing; `lastfm` and `discogs` are the lookups to use. `keep` picks the genres
-    among them (GenreFilter.keep), so a source with only tags that aren't genres counts as having none.
-    MusicBrainz's curated genres are its genre list, so they always are.
-
-    A Band with namesakes (found["namesakes"], see _enrich_band) isn't looked up on Last.fm, whose page for a name
-    is every artist with it.
+    `found` is its MusicBrainz lookup (with its Discogs artist under "discogs"). Discogs is asked only when
+    MusicBrainz has no curated genres; `discogs` is the lookup to use. `keep` picks the genres among them
+    (GenreFilter.keep), so a source with only tags that aren't genres counts as having none. MusicBrainz's curated
+    genres are its genre list, so they always are.
     """
     if found.get("mb_genres"):
         return found["genres"]
-    if not found.get("namesakes") and (tags := keep(lastfm(name, found.get("mbid")))):
-        return tags
     artist = found.get("discogs")
     return (keep(discogs(artist.id)) if artist else []) or keep(found.get("genres") or [])
 

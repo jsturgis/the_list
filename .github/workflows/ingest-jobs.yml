@@ -124,7 +124,6 @@ jobs:
           # The home server's page fetcher (app/ingestion/page_fetch.py), when the runner is on the tailnet.
           SCRAPER_URL: ${{ steps.tailscale.outcome == 'success' && vars.SCRAPER_URL || '' }}
           SCRAPER_TOKEN: ${{ secrets.SCRAPER_TOKEN }}
-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           DISCOGS_CONSUMER_KEY: ${{ secrets.DISCOGS_CONSUMER_KEY }}
           DISCOGS_CONSUMER_SECRET: ${{ secrets.DISCOGS_CONSUMER_SECRET }}
           PYTHONUNBUFFERED: 1

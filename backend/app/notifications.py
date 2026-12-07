@@ -96,7 +96,7 @@ def redact(text: str, secrets: tuple[str, ...] = ()) -> str:
 
 def _secrets() -> tuple[str, ...]:
     """Every key in the settings, so one that got into a log some other way is still taken out."""
-    values = (settings.resend_api_key, settings.google_maps_api_key, settings.lastfm_api_key,
+    values = (settings.resend_api_key, settings.google_maps_api_key,
               settings.discogs_consumer_key, settings.discogs_consumer_secret, settings.supabase_service_role_key,
               settings.anthropic_api_key)
     return tuple(v for v in values if v and len(v) >= 8)

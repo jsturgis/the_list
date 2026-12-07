@@ -1,6 +1,7 @@
-"""Which tags are genres. Last.fm's tags and MusicBrainz's free-form tags are user tagging: next to "egg punk" and
-"youth crew" they hold places ("united states", "east bay"), nationalities ("finnish"), instruments ("banjo"),
-moods ("mellow") and notes ("seen live", "my top songs"). Only genres are kept.
+"""Which tags are genres. MusicBrainz's free-form tags (and the Last.fm tags Bands stored before December 2026 may
+have) are user tagging: next to "egg punk" and "youth crew" they hold places ("united states", "east bay"),
+nationalities ("finnish"), instruments ("banjo"), moods ("mellow") and notes ("seen live", "my top songs"). Only
+genres are kept.
 
 A tag is a genre when it's in the vocabulary: MusicBrainz's curated genres (genres.txt) plus a few common
 shorthands they spell out ("rnb", "alt-country"), matched ignoring case, spacing and punctuation ("synthpop" is

@@ -1,4 +1,4 @@
-"""Bring existing Bands up to what new ones get at ingest: MusicBrainz's links, genres (MusicBrainz, Last.fm,
+"""Bring existing Bands up to what new ones get at ingest: MusicBrainz's links, genres (MusicBrainz,
 Discogs), Discogs' members, and a Commons, Discogs or Bandcamp photo, all with what the Band already has (mostly
 edition data) as the last fallback, by the same rules (app/ingestion/band_sources.py).
 
@@ -35,7 +35,6 @@ from app.ingestion.band_sources import bandcamp_page, discogs_match, photo_candi
 from app.ingestion.bandcamp import BandcampUnavailable, bandcamp_photo
 from app.ingestion.discogs import discogs_artist, discogs_genres
 from app.ingestion.genre_filter import GenreFilter
-from app.ingestion.lastfm import lastfm_tags
 from app.ingestion.service_health import failures
 from app.ingestion.upsert import find_band
 from app.ingestion.wikimedia import commons_photo
@@ -99,7 +98,7 @@ def backfill_band(band: Band, images_dir: Path, client: httpx.Client, genre_filt
     keep = genre_filter.keep if genre_filter else (lambda tags: tags)
     # What the Band has is the fallback, and only its genres: a Band rechecked for tags that aren't genres loses them.
     # Its correction's come before it, in the edition's place.
-    genres = (service_genres(band.name, found, lastfm_tags, discogs_genres, keep)
+    genres = (service_genres(found, discogs_genres, keep)
               or list(correction.genres if correction else ()) or keep(band.genres or []))
     changed = genres != band.genres
     band.genres = genres

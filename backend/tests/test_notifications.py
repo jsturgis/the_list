@@ -83,7 +83,7 @@ def resend():
     with patch("app.notifications.settings") as s, patch("app.mailer.httpx.post", side_effect=fake.post):
         s.maintainer_email, s.resend_api_key, s.alerts_from = "maintainer@example.com", "re_test", "The List <alerts@list.example>"
         s.site_url = SITE
-        s.google_maps_api_key = s.lastfm_api_key = s.discogs_consumer_key = s.discogs_consumer_secret = None
+        s.google_maps_api_key = s.discogs_consumer_key = s.discogs_consumer_secret = None
         s.supabase_service_role_key = s.anthropic_api_key = ""
         yield fake
 
@@ -398,7 +398,7 @@ def test_a_failure_without_a_log_still_emails(db, resend, tmp_path):
 
 
 def test_the_settings_keys_are_redacted_from_the_email(db, resend, tmp_path):
-    notifications.settings.lastfm_api_key = "0123456789abcdef"
+    notifications.settings.discogs_consumer_secret = "0123456789abcdef"
     _run(db, NOW - timedelta(days=21))
     _run(db, NOW, status=IngestionStatus.failure,
          error="Traceback (most recent call last):\n  File \"x.py\", line 1\nRuntimeError: bad 0123456789abcdef\n")

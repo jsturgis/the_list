@@ -142,7 +142,6 @@ def services():
          patch("app.scheduler.save_band_photos", return_value=0), \
          patch("app.scheduler.commons_photo", return_value=None), \
          patch("app.scheduler.discogs_artist", return_value=None), \
-         patch("app.scheduler.lastfm_tags", return_value=[]), \
          patch("app.scheduler.batch_embed_and_index", new_callable=AsyncMock), \
          patch("app.scheduler._enrich_band", return_value={"genres": [], "mb_genres": False, "mbid": None,
                                                            "links": [], "namesakes": False}):
