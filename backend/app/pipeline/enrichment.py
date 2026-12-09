@@ -57,6 +57,15 @@ def _tell_apart(namesakes: list[dict]) -> Optional[dict]:
     return best if known else None
 
 
+# MusicBrainz writes names typographically: "Drive‐By Truckers" (U+2010 hyphen), "Guns N’ Roses".
+_TYPOGRAPHIC = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2018": "'", "\u2019": "'"})
+
+
+def _mb_name_key(name: str) -> str:
+    """A name as compared with MusicBrainz's: case and typographic hyphens and apostrophes don't count."""
+    return name.translate(_TYPOGRAPHIC).lower()
+
+
 def _mb_search(name: str, namesakes: Optional[set] = None) -> Optional[dict]:
     """The MusicBrainz artist with exactly the Band's name (ignoring case), or None.
 
@@ -71,8 +80,8 @@ def _mb_search(name: str, namesakes: Optional[set] = None) -> Optional[dict]:
     except Exception as exc:
         note_failure("MusicBrainz", exc)
         return None
-    name_lower = name.lower()
-    same = [a for a in result.get("artist-list", []) if a.get("name", "").lower() == name_lower]
+    name_key = _mb_name_key(name)
+    same = [a for a in result.get("artist-list", []) if _mb_name_key(a.get("name", "")) == name_key]
     if len(same) <= 1:
         return same[0] if same else None
     artist = _tell_apart(same)
