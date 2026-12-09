@@ -50,6 +50,15 @@ def test_the_one_artist_with_exactly_the_name_matches():
     assert search.call_args.kwargs["limit"] == 25   # wide enough to see the namesakes, not just the top few
 
 
+def test_the_name_is_searched_as_a_phrase_not_as_its_words():
+    # musicbrainzngs escapes quotes in the name: only strict makes it a phrase (artist:"big boy"), so a common name's
+    # namesakes aren't outranked by famous artists with one of its words.
+    with _search() as search:
+        _mb_search("Big Boy")
+    assert search.call_args.kwargs["artist"] == "Big Boy"
+    assert search.call_args.kwargs["strict"] is True
+
+
 def test_a_namesake_from_the_bay_area_is_the_band_wherever_it_comes_in_the_results():
     dallas = _artist("dallas", "Petty Theft", begin_area="Dallas", disambiguation="Dallas tribute to Tom Petty")
     sf = _artist("sf", "Petty Theft", area="United States", begin_area="San Francisco", tags=9)
