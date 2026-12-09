@@ -26,7 +26,7 @@ import logging
 import re
 from datetime import datetime, time
 from typing import Callable
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from app.ingestion.page_fetch import PageError, get_page
 from app.ingestion.parser import clean_band_name
@@ -92,10 +92,18 @@ def is_ticketweb_url(url: str) -> bool:
     return host == "ticketweb.com" or host.endswith(".ticketweb.com")
 
 
+_TRACKING_PARAMS = {"came_from", "fbclid", "gclid", "msclkid", "irgwc", "_gl"}   # Bandsintown, ads, Impact
+
+
 def event_url(url: str) -> str:
-    """The event's page without the affiliate tracking a link from elsewhere carries (`?utm_medium=affiliate...`)."""
+    """The event's page without the tracking a link from elsewhere carries (`?utm_medium=affiliate...`). A TicketWeb
+    page loses its whole query; another site's keeps all but its tracking, as its query can say which page it is
+    (Eventim's white-label pages need their venue's `afflky`, else say the page doesn't exist)."""
     parts = urlsplit(url)
-    return urlunsplit((parts.scheme or "https", parts.netloc, parts.path, "", ""))
+    query = "" if is_ticketweb_url(url) else urlencode(
+        [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+         if not k.lower().startswith("utm_") and k.lower() not in _TRACKING_PARAMS])
+    return urlunsplit((parts.scheme or "https", parts.netloc, parts.path, query, ""))
 
 
 def fetch_event(url: str, venue_city: VenueCity = no_venue_city) -> dict:
