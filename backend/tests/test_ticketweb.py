@@ -55,6 +55,13 @@ def test_a_link_from_elsewhere_loses_its_tracking():
     assert event_url(_URL + "?utm_medium=affiliate&irgwc=1&utm_source=219208-Bandsintown") == _URL
 
 
+def test_another_sites_link_keeps_its_query_but_not_its_tracking():
+    url = "https://wl.eventim.us/event/gorilla-biscuits-terror/713228?afflky=GreatAmericanMusicHall"
+    assert event_url(url) == url
+    assert event_url(url + "&utm_source=bandsintown&fbclid=abc#tickets") == url
+    assert event_url("https://dice.fm/event/xyz?utm_medium=affiliate") == "https://dice.fm/event/xyz"
+
+
 def test_takes_the_lineup_from_the_name_when_no_performers_are_given():
     show = event_show(_page_with(performers=None), _URL)
     assert show["bands"] == ["Teenage Bottlerocket", "Brendan Kelly"]
