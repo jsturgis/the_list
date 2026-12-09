@@ -50,6 +50,13 @@ def test_the_one_artist_with_exactly_the_name_matches():
     assert search.call_args.kwargs["limit"] == 25   # wide enough to see the namesakes, not just the top few
 
 
+def test_musicbrainzs_typographic_hyphens_and_apostrophes_match_the_listed_name():
+    with _search(_artist("dbt", "Drive\u2010By Truckers")):
+        assert _mb_search("Drive-By Truckers")["id"] == "dbt"
+    with _search(_artist("gnr", "Guns N\u2019 Roses")):
+        assert _mb_search("Guns N' Roses")["id"] == "gnr"
+
+
 def test_the_name_is_searched_as_a_phrase_not_as_its_words():
     # musicbrainzngs escapes quotes in the name: only strict makes it a phrase (artist:"big boy"), so a common name's
     # namesakes aren't outranked by famous artists with one of its words.
