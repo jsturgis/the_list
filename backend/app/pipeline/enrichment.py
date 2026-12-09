@@ -64,8 +64,10 @@ def _mb_search(name: str, namesakes: Optional[set] = None) -> Optional[dict]:
     and the name is added to `namesakes`, so the caller knows the services' same-named artists may not be the Band.
     """
     try:
+        # The name as a phrase (strict: musicbrainzngs quotes it; quoting it here would be escaped into a search for
+        # its words, where a common one's namesakes rank below better-known artists with only one of them: Big Boy).
         # 25: enough to see a name's namesakes, which can score below other names' artists.
-        result = musicbrainzngs.search_artists(artist=f'"{name}"', limit=25)
+        result = musicbrainzngs.search_artists(artist=name, limit=25, strict=True)
     except Exception as exc:
         note_failure("MusicBrainz", exc)
         return None
