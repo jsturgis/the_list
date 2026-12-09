@@ -36,6 +36,21 @@ CORRECTIONS: dict[str, BandCorrection] = {
     # Steve lists them as "Drive By Truckers", and a search by that name doesn't find "Drive-By Truckers" (_mb_search
     # wants the exact name), so a Band made from the listing gets no genres.
     "drive-by-truckers": BandCorrection(mbid="8eae1e0a-1696-4532-9e3c-0a072217ef4c"),
+    # "Zorn, Medeski, Lombardo" at the GAMH (March 2027) is John Zorn, John Medeski and Dave Lombardo; by surname
+    # alone they matched a Japanese rapper, a stranger's Bandcamp and a Venezuelan synthwave artist.
+    "zorn": BandCorrection(mbid="7ec4a553-73e5-4c0d-a071-a82b83a309e6"),
+    "medeski": BandCorrection(mbid="b57bec34-8aec-44fe-b920-203e09a88dc1"),
+    "lombardo": BandCorrection(mbid="092476a6-948e-4122-97d0-5883d45d3847"),
+    # Punk and hardcore Bands on punk bills, whose names the services give to someone else (December 2026): house
+    # producer Lenny Fontana (Powerhouse), a German schlager band (Fux), Lapfox's chiptune (Detergent), a Russian
+    # downtempo artist (Hyperwind), the Houston rapper (Riff Raff), Josh Wink (Wink), a noise artist (Fatale).
+    "powerhouse": BandCorrection(by_name=False, genres=("hardcore punk",)),
+    "fux": BandCorrection(by_name=False),
+    "detergent": BandCorrection(by_name=False),
+    "hyperwind": BandCorrection(by_name=False),
+    "riff-raff": BandCorrection(by_name=False),
+    "wink": BandCorrection(by_name=False),
+    "fatale": BandCorrection(by_name=False),
 }
 
 
