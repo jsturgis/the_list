@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from app.ingestion.band_corrections import band_correction
 from app.ingestion.bandcamp import BandcampPhoto
 from app.ingestion.discogs import DiscogsArtist, discogs_credit
 from app.ingestion.wikimedia import CommonsPhoto
@@ -37,8 +38,11 @@ def service_genres(found: dict, discogs: Callable[[int], list[str]],
 
 def discogs_match(name: str, found: dict,
                   discogs: Callable[[str, list[dict]], DiscogsArtist | None]) -> DiscogsArtist | None:
-    """The Band's Discogs artist through `discogs` (discogs_artist), by its MusicBrainz link or else its name; None
-    for a Band with namesakes, which has no MusicBrainz links and isn't matched by name."""
+    """The Band's Discogs artist through `discogs` (discogs_artist): its correction's, else by its MusicBrainz link,
+    else by its name; None for a Band with namesakes, which has no MusicBrainz links and isn't matched by name."""
+    correction = band_correction(name)
+    if correction and correction.discogs_id:
+        return discogs(name, [{"type": "discogs", "url": f"https://www.discogs.com/artist/{correction.discogs_id}"}])
     return None if found.get("namesakes") else discogs(name, found.get("links") or [])
 
 
