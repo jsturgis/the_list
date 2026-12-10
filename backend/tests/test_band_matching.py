@@ -156,3 +156,11 @@ def test_sunblind_is_the_oakland_hardcore_band():
     sunblind = band_correction("Sunblind")
     assert sunblind.by_name is False and sunblind.mbid is None
     assert sunblind.links == {"bandcamp_url": "https://sunblindhc.bandcamp.com/"}
+
+
+def test_a_corrections_discogs_artist_is_the_bands_even_with_namesakes(corrections):
+    from app.ingestion.band_sources import discogs_match
+    corrections["riff-raff"] = BandCorrection(by_name=False, discogs_id=2099703)
+    asked = []
+    discogs_match("Riff Raff", {"namesakes": True}, lambda name, links: asked.append(links) or "artist")
+    assert asked == [[{"type": "discogs", "url": "https://www.discogs.com/artist/2099703"}]]

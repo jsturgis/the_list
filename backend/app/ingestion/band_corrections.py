@@ -5,8 +5,8 @@ hardcore band, shares its name with a German trance act on MusicBrainz, Last.fm 
 band on Bandcamp. Most namesakes are caught by the rules (app/pipeline/enrichment.py _mb_search); a correction is
 for one that isn't.
 
-A correction can name the Band's MusicBrainz artist (looked up by its id rather than its name), or say that no
-service is to match it by name (its name there is a namesake's). Its genres and links are used when the services
+A correction can name the Band's MusicBrainz artist (looked up by its id rather than its name) or its Discogs
+artist, or say that no service is to match it by name (its name there is a namesake's). Its genres and links are used when the services
 have none, so the order is: the services, then the correction. (The List itself only names a Band.)
 
 Corrections are keyed by the Band's Slug (app/slugs.py), so the same Band spelled another way finds its own.
@@ -22,6 +22,7 @@ from app.slugs import slugify
 @dataclass(frozen=True)
 class BandCorrection:
     mbid: str | None = None          # its MusicBrainz artist, when a search by name can't find it
+    discogs_id: int | None = None    # its Discogs artist, when MusicBrainz has no link to it
     by_name: bool = True             # False: its name is a namesake's on the services; never match it by name
     genres: tuple[str, ...] = ()     # its genres, when no service has any
     links: dict[str, str] = field(default_factory=dict)   # e.g. {"bandcamp_url": ...}, when MusicBrainz has no such link
@@ -48,7 +49,7 @@ CORRECTIONS: dict[str, BandCorrection] = {
     "fux": BandCorrection(by_name=False),
     "detergent": BandCorrection(by_name=False),
     "hyperwind": BandCorrection(by_name=False),
-    "riff-raff": BandCorrection(by_name=False),
+    "riff-raff": BandCorrection(by_name=False, discogs_id=2099703),
     "wink": BandCorrection(by_name=False),
     "fatale": BandCorrection(by_name=False),
 }
