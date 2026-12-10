@@ -4,20 +4,20 @@
 #   docker run --rm -v "$PWD:/src" -w /src python:3.12-slim sh -c \
 #     "pip install -q pip-tools && pip-compile -q --strip-extras --upgrade requirements.in"
 # Dependabot (.github/dependabot.yml) proposes the updates weekly.
-fastapi>=0.115.0
-uvicorn[standard]>=0.30.0
-sqlalchemy>=2.0.0
+fastapi>=0.165.1
+uvicorn[standard]>=0.55.0
+sqlalchemy>=2.1.10
 alembic>=1.13.0
-pydantic>=2.0.0
-pydantic-settings>=2.0.0
-langchain>=0.3.0
-langchain-anthropic>=0.3.0
-anthropic>=0.40.0
+pydantic>=2.14.4
+pydantic-settings>=2.16.4
+langchain>=1.5.2
+langchain-anthropic>=1.9.0
+anthropic>=2.17.0
 faiss-cpu>=1.8.0
-httpx>=0.27.0
+httpx>=0.29.0
 python-dotenv>=1.0.0
 musicbrainzngs>=0.7.1
 python-multipart>=0.0.9
-strawberry-graphql[fastapi]>=0.243.0
+strawberry-graphql[fastapi]>=0.345.0
 Pillow>=10.0.0
 opencv-python-headless>=4.8.0
