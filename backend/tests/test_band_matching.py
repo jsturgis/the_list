@@ -132,6 +132,21 @@ def test_a_band_corrected_as_not_findable_by_name_isnt_searched_for(corrections)
     assert (found["mbid"], found["namesakes"]) == (None, True)
 
 
+def test_a_band_not_findable_by_name_gets_its_corrections_profiles_as_its_links(corrections):
+    from app.band_links import band_links
+    corrections["eye4eye"] = BandCorrection(by_name=False, profiles=("https://www.instagram.com/eye4eye.hc/",))
+    found = _enrich_band("Eye4eye", use_llm=False)
+    assert found["links"] == [{"type": "social network", "url": "https://www.instagram.com/eye4eye.hc/"}]
+    assert [(link.service, link.url) for link in band_links(found["links"])] == [
+        ("instagram", "https://www.instagram.com/eye4eye.hc/")]
+
+
+def test_eye4eye_is_the_humboldt_beatdown_band_not_the_german_rap_crew():
+    eye4eye = band_correction("Eye4eye")
+    assert eye4eye.by_name is False and eye4eye.mbid is None
+    assert "beatdown hardcore" in eye4eye.genres
+
+
 def test_a_band_corrected_with_its_musicbrainz_artist_is_looked_up_by_it(corrections):
     corrections["petty-theft"] = BandCorrection(mbid="sf")
     with _search(_artist("dallas", "Petty Theft")) as search, \

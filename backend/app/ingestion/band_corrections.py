@@ -26,6 +26,7 @@ class BandCorrection:
     by_name: bool = True             # False: its name is a namesake's on the services; never match it by name
     genres: tuple[str, ...] = ()     # its genres, when no service has any
     links: dict[str, str] = field(default_factory=dict)   # e.g. {"bandcamp_url": ...}, when MusicBrainz has no such link
+    profiles: tuple[str, ...] = ()   # its own pages (Instagram, …), the Band's links when MusicBrainz isn't asked
 
 
 CORRECTIONS: dict[str, BandCorrection] = {
@@ -52,6 +53,10 @@ CORRECTIONS: dict[str, BandCorrection] = {
     "riff-raff": BandCorrection(by_name=False, discogs_id=2099703),
     "wink": BandCorrection(by_name=False),
     "fatale": BandCorrection(by_name=False),
+    # Northern California beatdown hardcore from the 707 / Humboldt County scene (Instagram @eye4eye.hc); Steve lists
+    # them as "Eye4eye". "Eye4Eye" on MusicBrainz (d0d14ad5-bb3f-4f51-b210-adb0857a960e) is a German rap crew.
+    "eye4eye": BandCorrection(by_name=False, genres=("beatdown hardcore", "hardcore"),
+                              profiles=("https://www.instagram.com/eye4eye.hc/",)),
 }
 
 

@@ -211,9 +211,11 @@ def _enrich_band(name: str, use_llm: bool = True) -> dict:
     else:
         artist = _mb_search(name, namesakes)
     if artist is None:
+        # Its correction's own pages stand in for MusicBrainz's links (app/band_links.py shows them).
+        links = [{"type": "social network", "url": url} for url in (correction.profiles if correction else ())]
         return {"genres": [], "mb_genres": False, "mbid": None, "spotify_url": None, "soundcloud_url": None,
                 "bandcamp_url": None,
-                "website_url": None, "links": [], "namesakes": bool(namesakes)}
+                "website_url": None, "links": links, "namesakes": bool(namesakes)}
 
     full = _mb_lookup(artist["id"])
 
